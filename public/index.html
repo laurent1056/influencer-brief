@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Influencer Brief Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300;400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f4ef;
+    --white: #ffffff;
+    --ink: #111111;
+    --ink2: #2a2a2a;
+    --muted: #888888;
+    --border: #e0d8d0;
+    --border2: #c8bfb5;
+    --accent: #ff3c00;
+    --accent2: #0047ff;
+    --surface: #ffffff;
+    --surface2: #f0ebe4;
+    --display: 'Archivo Black', sans-serif;
+    --body: 'Archivo', sans-serif;
+    --mono: 'Courier Prime', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    min-height: 100vh;
+  }
+
+  /* diagonal stripe top bar */
+  .top-bar {
+    height: 6px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--accent),
+      var(--accent) 6px,
+      var(--ink) 6px,
+      var(--ink) 12px
+    );
+  }
+
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 28px 80px;
+  }
+
+  /* HEADER */
+  header {
+    padding: 52px 0 40px;
+    border-bottom: 3px solid var(--ink);
+    margin-bottom: 52px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px;
+  }
+
+  .header-kicker {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(32px, 5.5vw, 58px);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .h1-sub {
+    color: var(--accent2);
+  }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .issue-box {
+    border: 2px solid var(--ink);
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.8;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 14px;
+    font-weight: 300;
+    line-height: 1.65;
+    max-width: 480px;
+  }
+
+  /* CREATOR TYPE SELECTOR */
+  .creator-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .creator-opt input { display: none; }
+
+  .creator-opt label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 10px;
+    background: var(--white);
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .creator-opt label:hover {
+    border-color: var(--ink2);
+  }
+
+  .creator-opt input:checked + label {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .creator-opt input:checked + label .creator-icon {
+    filter: grayscale(1) brightness(10);
+  }
+
+  .creator-icon { font-size: 22px; line-height: 1; }
+
+  .creator-name {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .creator-sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .creator-opt input:checked + label .creator-sub {
+    color: #aaa;
+  }
+
+  /* SECTION DIVIDERS */
+  .sec {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px;
+    margin: 40px 0 18px;
+  }
+
+  .sec-tag {
+    font-family: var(--display);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--white);
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  .sec-line { height: 2px; background: var(--border); }
+
+  /* FORM */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .fg { display: flex; flex-direction: column; gap: 6px; }
+  .fg.full { grid-column: 1 / -1; }
+
+  label.fl {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  label.fl .req { color: var(--accent); }
+
+  input[type="text"], textarea, select {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+    padding: 10px 13px;
+    font-family: var(--body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+    resize: vertical;
+    border-radius: 0;
+    -webkit-appearance: none;
+  }
+
+  input::placeholder, textarea::placeholder { color: #c8bfb5; font-size: 13px; }
+  input:focus, textarea:focus, select:focus { border-color: var(--ink); }
+  textarea { min-height: 80px; line-height: 1.6; }
+
+  /* PLATFORM METRICS — tabbed per creator type */
+  .metrics-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .metrics-tab {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    border-bottom: none;
+    background: var(--surface2);
+    color: var(--muted);
+    margin-right: -1px;
+    transition: all 0.15s;
+  }
+
+  .metrics-tab.active {
+    background: var(--white);
+    color: var(--ink);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+
+  .metrics-panel { display: none; }
+  .metrics-panel.active { display: block; }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .metric-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-card label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .metric-card input {
+    border: none;
+    border-bottom: 1.5px solid var(--border);
+    padding: 4px 0;
+    background: transparent;
+    font-family: var(--display);
+    font-size: 18px;
+    letter-spacing: 0.02em;
+  }
+
+  .metric-card input:focus {
+    border-bottom-color: var(--ink);
+    background: transparent;
+  }
+
+  /* GENERATE BUTTON */
+  .gen-btn {
+    margin-top: 36px;
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    font-family: var(--display);
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .gen-btn:hover:not(:disabled) {
+    background: #e03500;
+    transform: translateY(-1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .gen-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .gen-btn .spinner {
+    display: none;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gen-btn.loading .btn-text { display: none; }
+  .gen-btn.loading .spinner { display: block; }
+
+  /* ERROR */
+  .error-box {
+    background: rgba(255,60,0,0.06);
+    border: 1.5px solid rgba(255,60,0,0.3);
+    padding: 12px 16px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-top: 14px;
+    display: none;
+  }
+
+  /* ── OUTPUT ── */
+  #output-section {
+    display: none;
+    margin-top: 64px;
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .output-masthead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    margin-bottom: 32px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .output-headline {
+    font-family: var(--display);
+    font-size: 26px;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+
+  .output-byline {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* TWO COLUMN OUTPUT */
+  .output-cols {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* BRIEF PANEL */
+  .brief-panel {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1.5px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .panel-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .copy-btn {
+    background: transparent;
+    border: 1.5px solid var(--border2);
+    color: var(--muted);
+    padding: 4px 12px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .copy-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  .brief-body { padding: 24px; }
+
+  .brief-campaign-name {
+    font-family: var(--display);
+    font-size: 20px;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+
+  .brief-creator-line {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brief-section {
+    margin-bottom: 20px;
+  }
+
+  .brief-section-title {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brief-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .brief-section p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink2);
+    font-weight: 300;
+  }
+
+  .brief-section ul {
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .brief-section li {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink2);
+    font-weight: 300;
+  }
+
+  .dos-donts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .dos, .donts {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+
+  .dos { border-top: 3px solid #22c55e; }
+  .donts { border-top: 3px solid var(--accent); }
+
+  .dos-donts-title {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .dos .dos-donts-title { color: #22c55e; }
+  .donts .dos-donts-title { color: var(--accent); }
+
+  .dos-donts ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .dos li::before { content: '✓ '; color: #22c55e; font-weight: 700; }
+  .donts li::before { content: '✗ '; color: var(--accent); font-weight: 700; }
+
+  /* CHECKLIST PANEL */
+  .checklist-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .checklist-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+  }
+
+  .checklist-card .panel-head {
+    background: var(--ink);
+  }
+
+  .checklist-card .panel-label { color: var(--white); }
+  .checklist-card .copy-btn { border-color: #444; color: #aaa; }
+  .checklist-card .copy-btn:hover { border-color: var(--white); color: var(--white); }
+
+  .checklist-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink2);
+    font-weight: 300;
+  }
+
+  .checklist-item:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .check-box:hover { border-color: var(--ink); }
+  .check-box.checked { background: var(--ink); border-color: var(--ink); }
+  .check-box.checked::after { content: '✓'; color: white; font-size: 9px; display: flex; align-items: center; justify-content: center; height: 100%; font-weight: 700; }
+
+  .checklist-item.done .item-text { text-decoration: line-through; color: var(--muted); }
+
+  .item-text { flex: 1; }
+
+  .item-tag {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tag-must { background: rgba(255,60,0,0.1); color: var(--accent); }
+  .tag-should { background: rgba(0,71,255,0.08); color: var(--accent2); }
+  .tag-nice { background: rgba(0,0,0,0.06); color: var(--muted); }
+
+  /* talking points */
+  .talking-card {
+    background: var(--ink);
+    color: var(--white);
+    border: 1.5px solid var(--ink);
+  }
+
+  .talking-body { padding: 18px; }
+
+  .talking-intro {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .talking-point {
+    padding: 9px 0;
+    border-bottom: 1px solid #333;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #ccc;
+    font-weight: 300;
+  }
+
+  .talking-point:last-child { border-bottom: none; }
+
+  .talking-point strong {
+    color: var(--white);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    text-transform: uppercase;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+  }
+
+  footer {
+    margin-top: 72px;
+    padding: 24px 0;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  footer p { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .fg.full { grid-column: 1; }
+    .creator-grid { grid-template-columns: repeat(2, 1fr); }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    .output-cols { grid-template-columns: 1fr; }
+    .dos-donts { grid-template-columns: 1fr; }
+    header { grid-template-columns: 1fr; }
+    .output-masthead { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+
+<div class="page">
+  <header>
+    <div>
+      <div class="header-kicker">Agency Creator Tools · App 04 of 05</div>
+      <h1>Influencer<br><span class="h1-sub">Brief</span><br>Generator</h1>
+      <p class="subtitle">Build a complete creator brief and contract-ready deliverable checklist for any platform, any campaign.</p>
+    </div>
+    <div class="header-right">
+      <div class="issue-box">
+        Creator Brief<br>
+        System v1.0<br>
+        Powered by Claude
+      </div>
+    </div>
+  </header>
+
+  <!-- CREATOR TYPE -->
+  <div class="sec">
+    <span class="sec-tag">01 · Creator Type</span>
+    <span class="sec-line"></span>
+  </div>
+
+  <div class="creator-grid">
+    <div class="creator-opt">
+      <input type="radio" name="creator-type" id="ct-tiktok" value="TikTok creator (short-form video, vertical format, trending audio, 15–60 second content)" checked>
+      <label for="ct-tiktok">
+        <span class="creator-icon">🎵</span>
+        <span class="creator-name">TikTok</span>
+        <span class="creator-sub">Short-form</span>
+      </label>
+    </div>
+    <div class="creator-opt">
+      <input type="radio" name="creator-type" id="ct-ig" value="Instagram creator (Reels, Stories, and Feed posts, lifestyle and visual-first content)">
+      <label for="ct-ig">
+        <span class="creator-icon">📸</span>
+        <span class="creator-name">Instagram</span>
+        <span class="creator-sub">Lifestyle / Visual</span>
+      </label>
+    </div>
+    <div class="creator-opt">
+      <input type="radio" name="creator-type" id="ct-yt" value="YouTube creator (long-form video, dedicated integrations or sponsorship segments, 8–20 minute content)">
+      <label for="ct-yt">
+        <span class="creator-icon">▶️</span>
+        <span class="creator-name">YouTube</span>
+        <span class="creator-sub">Long-form</span>
+      </label>
+    </div>
+    <div class="creator-opt">
+      <input type="radio" name="creator-type" id="ct-twitch" value="Twitch streamer (live broadcast, real-time audience, stream overlays, chat integration, multi-hour sessions)">
+      <label for="ct-twitch">
+        <span class="creator-icon">🎮</span>
+        <span class="creator-name">Twitch</span>
+        <span class="creator-sub">Live Stream</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- CAMPAIGN INFO -->
+  <div class="sec">
+    <span class="sec-tag">02 · Campaign Info</span>
+    <span class="sec-line"></span>
+  </div>
+
+  <div class="form-grid">
+    <div class="fg">
+      <label class="fl">Agency Name <span class="req">*</span></label>
+      <input type="text" id="agency" placeholder="e.g. Moonrock Agency">
+    </div>
+    <div class="fg">
+      <label class="fl">Brand / Client <span class="req">*</span></label>
+      <input type="text" id="brand" placeholder="e.g. Samsung Mobile">
+    </div>
+    <div class="fg">
+      <label class="fl">Campaign Name <span class="req">*</span></label>
+      <input type="text" id="campaign" placeholder="e.g. Galaxy S25 Launch — Gamer Edition">
+    </div>
+    <div class="fg">
+      <label class="fl">Product / Game Being Promoted <span class="req">*</span></label>
+      <input type="text" id="product" placeholder="e.g. Samsung Galaxy S25 Ultra">
+    </div>
+    <div class="fg">
+      <label class="fl">Campaign Live Dates</label>
+      <input type="text" id="dates" placeholder="e.g. March 15 – April 5, 2026">
+    </div>
+    <div class="fg">
+      <label class="fl">Content Submission Deadline</label>
+      <input type="text" id="deadline" placeholder="e.g. March 10, 2026 (5 days before live)">
+    </div>
+  </div>
+
+  <!-- CREATOR INFO -->
+  <div class="sec">
+    <span class="sec-tag">03 · Creator Info</span>
+    <span class="sec-line"></span>
+  </div>
+
+  <div class="form-grid">
+    <div class="fg">
+      <label class="fl">Creator Name / Handle <span class="req">*</span></label>
+      <input type="text" id="creator-name" placeholder="e.g. @NightOwlNinja">
+    </div>
+    <div class="fg">
+      <label class="fl">Creator Niche / Content Style</label>
+      <input type="text" id="niche" placeholder="e.g. Mobile gaming, tech reviews, reaction content">
+    </div>
+  </div>
+
+  <!-- METRICS TABS -->
+  <div class="sec" style="margin-top:28px;">
+    <span class="sec-tag">04 · Audience Metrics</span>
+    <span class="sec-line"></span>
+  </div>
+
+  <div class="metrics-tabs">
+    <div class="metrics-tab active" onclick="switchTab('tiktok')">TikTok</div>
+    <div class="metrics-tab" onclick="switchTab('instagram')">Instagram</div>
+    <div class="metrics-tab" onclick="switchTab('youtube')">YouTube</div>
+    <div class="metrics-tab" onclick="switchTab('twitch')">Twitch</div>
+  </div>
+
+  <div id="tab-tiktok" class="metrics-panel active">
+    <div class="metrics-row">
+      <div class="metric-card"><label>Followers</label><input type="text" id="tt-followers" placeholder="2.4M"></div>
+      <div class="metric-card"><label>Avg Views / Video</label><input type="text" id="tt-views" placeholder="180K"></div>
+      <div class="metric-card"><label>Engagement Rate</label><input type="text" id="tt-eng" placeholder="8.2%"></div>
+    </div>
+  </div>
+
+  <div id="tab-instagram" class="metrics-panel">
+    <div class="metrics-row">
+      <div class="metric-card"><label>Followers</label><input type="text" id="ig-followers" placeholder="890K"></div>
+      <div class="metric-card"><label>Avg Reel Views</label><input type="text" id="ig-reels" placeholder="95K"></div>
+      <div class="metric-card"><label>Story Views</label><input type="text" id="ig-stories" placeholder="24K"></div>
+    </div>
+  </div>
+
+  <div id="tab-youtube" class="metrics-panel">
+    <div class="metrics-row">
+      <div class="metric-card"><label>Subscribers</label><input type="text" id="yt-subs" placeholder="1.1M"></div>
+      <div class="metric-card"><label>Avg Views / Video</label><input type="text" id="yt-views" placeholder="220K"></div>
+      <div class="metric-card"><label>Avg Watch Time</label><input type="text" id="yt-watch" placeholder="7.4 min"></div>
+    </div>
+  </div>
+
+  <div id="tab-twitch" class="metrics-panel">
+    <div class="metrics-row">
+      <div class="metric-card"><label>Avg Concurrent Viewers</label><input type="text" id="tw-ccv" placeholder="4,200"></div>
+      <div class="metric-card"><label>Monthly Hours Watched</label><input type="text" id="tw-hours" placeholder="38K hrs"></div>
+      <div class="metric-card"><label>Subscribers</label><input type="text" id="tw-subs" placeholder="12K"></div>
+    </div>
+  </div>
+
+  <!-- CAMPAIGN DETAILS -->
+  <div class="sec">
+    <span class="sec-tag">05 · Campaign Details</span>
+    <span class="sec-line"></span>
+  </div>
+
+  <div class="form-grid">
+    <div class="fg full">
+      <label class="fl">Brand Objective / What This Campaign Must Achieve <span class="req">*</span></label>
+      <textarea id="objective" placeholder="e.g. Drive awareness of the S25 Ultra camera among 18–28 male gamers. Show the phone as a gaming companion, not just a device."></textarea>
+    </div>
+    <div class="fg full">
+      <label class="fl">Key Messages (what MUST the creator communicate)</label>
+      <textarea id="messages" placeholder="e.g. S25 Ultra runs console-quality games. 50MP camera captures gaming setups in perfect detail. 'Built for creators who game.'"></textarea>
+    </div>
+    <div class="fg full">
+      <label class="fl">Creative Direction / Tone</label>
+      <textarea id="creative" placeholder="e.g. Authentic, not scripted. Show the product in their natural setup. Avoid corporate language. Gaming-native humor is encouraged."></textarea>
+    </div>
+    <div class="fg">
+      <label class="fl">Mandatory Elements (must appear / say)</label>
+      <input type="text" id="mandatory" placeholder="e.g. Say 'Galaxy S25 Ultra', show camera UI, include @SamsungMobile tag">
+    </div>
+    <div class="fg">
+      <label class="fl">Prohibited Elements (must NOT appear / say)</label>
+      <input type="text" id="prohibited" placeholder="e.g. No competitor mentions, no politics, no unboxing leaks before embargo date">
+    </div>
+    <div class="fg">
+      <label class="fl">Compensation / Deal Type (optional)</label>
+      <input type="text" id="compensation" placeholder="e.g. $8,500 flat fee + product seeding">
+    </div>
+    <div class="fg">
+      <label class="fl">Usage Rights Required</label>
+      <input type="text" id="usage" placeholder="e.g. 90-day paid amplification rights, brand owned channels">
+    </div>
+  </div>
+
+  <div class="error-box" id="error-box"></div>
+
+  <button class="gen-btn" id="gen-btn" onclick="generate()">
+    <span class="btn-text">Generate Brief + Checklist →</span>
+    <div class="spinner"></div>
+  </button>
+
+  <!-- OUTPUT -->
+  <div id="output-section">
+
+    <div class="output-masthead">
+      <div class="output-headline" id="output-headline">Campaign Brief</div>
+      <div class="output-byline" id="output-byline"></div>
+    </div>
+
+    <div class="output-cols">
+
+      <!-- LEFT: BRIEF -->
+      <div class="brief-panel">
+        <div class="panel-head">
+          <span class="panel-label">Creative Brief</span>
+          <button class="copy-btn" onclick="copyBrief()">Copy Brief</button>
+        </div>
+        <div class="brief-body" id="brief-body"></div>
+      </div>
+
+      <!-- RIGHT: CHECKLIST + TALKING POINTS -->
+      <div class="checklist-panel">
+
+        <div class="checklist-card">
+          <div class="panel-head">
+            <span class="panel-label">Contract Deliverables</span>
+            <button class="copy-btn" onclick="copyChecklist()">Copy List</button>
+          </div>
+          <div class="checklist-body" id="checklist-body"></div>
+        </div>
+
+        <div class="talking-card checklist-card">
+          <div class="panel-head" style="background:#1a1a1a;">
+            <span class="panel-label" style="color:#fff;">Talking Points</span>
+            <button class="copy-btn" style="border-color:#444;color:#aaa;" onclick="copyTalking()">Copy</button>
+          </div>
+          <div class="talking-body" id="talking-body"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Built by <a href="#">Laurent</a> · Agency Creator Toolkit · Powered by Claude</p>
+    <p>App 04 / 05</p>
+  </footer>
+</div>
+
+<script>
+  function val(id) { return document.getElementById(id)?.value?.trim() || ''; }
+  function showError(msg) { const e = document.getElementById('error-box'); e.textContent = msg; e.style.display = 'block'; }
+  function hideError() { document.getElementById('error-box').style.display = 'none'; }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.metrics-tab').forEach((t, i) => {
+      const tabs = ['tiktok','instagram','youtube','twitch'];
+      t.classList.toggle('active', tabs[i] === tab);
+    });
+    document.querySelectorAll('.metrics-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+
+  function getCreatorType() {
+    return document.querySelector('input[name="creator-type"]:checked')?.value || 'social media creator';
+  }
+
+  function getMetrics() {
+    const lines = [];
+    const add = (label, id) => { const v = val(id); if (v) lines.push(`${label}: ${v}`); };
+    add('TikTok Followers', 'tt-followers'); add('TikTok Avg Views', 'tt-views'); add('TikTok Engagement', 'tt-eng');
+    add('Instagram Followers', 'ig-followers'); add('Instagram Reel Views', 'ig-reels'); add('Instagram Story Views', 'ig-stories');
+    add('YouTube Subscribers', 'yt-subs'); add('YouTube Avg Views', 'yt-views'); add('YouTube Watch Time', 'yt-watch');
+    add('Twitch Avg CCV', 'tw-ccv'); add('Twitch Monthly Hours', 'tw-hours'); add('Twitch Subs', 'tw-subs');
+    return lines.length ? lines.join('\n') : 'Metrics not provided';
+  }
+
+  function buildPrompt() {
+    const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    return `You are a senior influencer marketing strategist at a leading experiential and gaming agency. You write creator briefs that are clear, specific, and respectful of creator autonomy — briefs that good creators actually appreciate receiving because they answer every question without being prescriptive about execution.
+
+BRIEF CONTEXT:
+Agency: ${val('agency') || 'the agency'}
+Brand / Client: ${val('brand') || 'the brand'}
+Campaign: ${val('campaign') || 'the campaign'}
+Product Being Promoted: ${val('product') || 'the product'}
+Creator: ${val('creator-name') || 'the creator'}
+Creator Type: ${getCreatorType()}
+Creator Niche: ${val('niche') || 'general content'}
+Campaign Dates: ${val('dates') || 'TBD'}
+Content Deadline: ${val('deadline') || 'TBD'}
+Compensation: ${val('compensation') || 'not specified'}
+Usage Rights: ${val('usage') || 'standard'}
+
+CREATOR METRICS:
+${getMetrics()}
+
+BRAND OBJECTIVE:
+${val('objective')}
+
+KEY MESSAGES:
+${val('messages') || 'Not specified — infer from product and objective'}
+
+CREATIVE DIRECTION:
+${val('creative') || 'Not specified — recommend best practices for this creator type'}
+
+MANDATORY ELEMENTS:
+${val('mandatory') || 'None specified'}
+
+PROHIBITED ELEMENTS:
+${val('prohibited') || 'None specified'}
+
+TASK: Generate a complete influencer brief and contract checklist as valid JSON. Nothing before or after the JSON.
+
+{
+  "campaign_title": "Short punchy campaign title (not just the campaign name — make it feel like a collab)",
+  "creator_line": "One line: [Creator] × [Brand] · [Platform] · [Dates]",
+  "brief": {
+    "campaign_overview": "2–3 sentences. What is this campaign, why this creator, what's the brand trying to achieve. Written FROM the agency TO the creator — warm but professional.",
+    "the_opportunity": "1–2 sentences on why this is a good fit for the creator's audience specifically. Reference their niche.",
+    "what_we_need": "Clear description of what deliverables are expected — specific to the creator platform. Be specific about format, length, timing.",
+    "key_messages": ["Message 1", "Message 2", "Message 3"],
+    "creative_direction": "2–3 sentences on tone, style, and creative latitude. Be clear about what's flexible vs. fixed.",
+    "dos": ["Do this", "Do this", "Do this", "Do this"],
+    "donts": ["Don't do this", "Don't do this", "Don't do this"],
+    "timeline": "Key dates formatted clearly",
+    "compensation_summary": "Brief, factual statement of the deal",
+    "approval_process": "How content review works — standard 48-hour review window recommended"
+  },
+  "deliverables": [
+    {
+      "item": "Clear description of the deliverable",
+      "priority": "must|should|nice",
+      "due": "When this is due"
+    }
+  ],
+  "talking_points": [
+    {
+      "label": "Short label (e.g. 'Hero Feature')",
+      "point": "What to say — natural language, not corporate speak. 1–2 sentences the creator can adapt."
+    }
+  ]
+}
+
+RULES:
+- Write the brief as if you're a real person at the agency addressing the creator directly — "we", "your audience", "we'd love"
+- Deliverables must be specific to the creator's platform (e.g. for TikTok: "1× dedicated TikTok video (45–60s)" not just "video content")
+- Priority "must" = contractually required. "should" = strongly expected. "nice" = bonus/optional.
+- Include 6–10 deliverable items — cover content, approval, usage rights, posting requirements, reporting
+- Talking points should sound like natural speech the creator could actually use, not marketing bullet points
+- Do NOT include placeholder text like [Brand Name] — use the actual values provided
+- Generated: ${today}`;
+  }
+
+  async function generate() {
+    hideError();
+    if (!val('brand') || !val('campaign') || !val('product') || !val('creator-name') || !val('objective')) {
+      showError('Required: Brand, Campaign Name, Product, Creator Handle, and Brand Objective.');
+      return;
+    }
+
+    const btn = document.getElementById('gen-btn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+    document.getElementById('output-section').style.display = 'none';
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 2000,
+          messages: [{ role: 'user', content: buildPrompt() }]
+        })
+      });
+
+      if (!res.ok) { const e = await res.json(); throw new Error(e.error || `Server error ${res.status}`); }
+
+      const data = await res.json();
+      const raw = data.content.map(b => b.text || '').join('');
+      const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+
+      renderOutput(parsed);
+
+    } catch (err) {
+      showError(err instanceof SyntaxError ? 'Could not parse AI response. Please try again.' : 'Error: ' + err.message);
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderOutput(d) {
+    document.getElementById('output-headline').textContent = d.campaign_title || 'Campaign Brief';
+    document.getElementById('output-byline').innerHTML = `${esc(d.creator_line || '')}<br>${new Date().toLocaleDateString()}`;
+
+    const b = d.brief || {};
+    const briefEl = document.getElementById('brief-body');
+
+    const section = (title, content) => `
+      <div class="brief-section">
+        <div class="brief-section-title">${esc(title)}</div>
+        ${content}
+      </div>`;
+
+    const para = text => `<p>${esc(text)}</p>`;
+    const list = items => `<ul>${(items||[]).map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+
+    const dosDonts = `
+      <div class="dos-donts">
+        <div class="dos">
+          <div class="dos-donts-title">Do</div>
+          <ul>${(b.dos||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+        </div>
+        <div class="donts">
+          <div class="dos-donts-title">Don't</div>
+          <ul>${(b.donts||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+        </div>
+      </div>`;
+
+    briefEl.innerHTML = `
+      <div class="brief-campaign-name">${esc(d.campaign_title || '')}</div>
+      <div class="brief-creator-line">${esc(d.creator_line || '')}</div>
+      ${section('Campaign Overview', para(b.campaign_overview))}
+      ${section('The Opportunity', para(b.the_opportunity))}
+      ${section('What We Need', para(b.what_we_need))}
+      ${section('Key Messages', list(b.key_messages))}
+      ${section('Creative Direction', para(b.creative_direction))}
+      ${section('Dos & Don\'ts', dosDonts)}
+      ${section('Timeline', para(b.timeline))}
+      ${section('Compensation', para(b.compensation_summary))}
+      ${section('Approval Process', para(b.approval_process))}
+    `;
+
+    // Store plain text for copy
+    briefEl.dataset.plain = buildBriefPlain(d, b);
+
+    // Checklist
+    const checklistEl = document.getElementById('checklist-body');
+    const priorityMap = { must: 'tag-must', should: 'tag-should', nice: 'tag-nice' };
+    const priorityLabel = { must: 'Must', should: 'Should', nice: 'Nice to Have' };
+
+    checklistEl.innerHTML = (d.deliverables || []).map((item, i) => `
+      <div class="checklist-item" id="ci-${i}">
+        <div class="check-box" onclick="toggleCheck(${i})" id="cb-${i}"></div>
+        <span class="item-text">${esc(item.item)}${item.due ? `<br><span style="font-size:10px;color:var(--muted);font-family:var(--mono)">Due: ${esc(item.due)}</span>` : ''}</span>
+        <span class="item-tag ${priorityMap[item.priority] || 'tag-should'}">${priorityLabel[item.priority] || 'Should'}</span>
+      </div>
+    `).join('');
+
+    checklistEl.dataset.plain = (d.deliverables || []).map(item =>
+      `[${(item.priority||'should').toUpperCase()}] ${item.item}${item.due ? ` (Due: ${item.due})` : ''}`
+    ).join('\n');
+
+    // Talking points
+    const talkingEl = document.getElementById('talking-body');
+    talkingEl.innerHTML = `
+      <div class="talking-intro">Natural language for ${esc(val('creator-name') || 'the creator')} to adapt</div>
+      ${(d.talking_points || []).map(tp => `
+        <div class="talking-point">
+          <strong>${esc(tp.label)}</strong>
+          ${esc(tp.point)}
+        </div>
+      `).join('')}
+    `;
+
+    talkingEl.dataset.plain = (d.talking_points || []).map(tp =>
+      `[${tp.label}]\n${tp.point}`
+    ).join('\n\n');
+
+    const out = document.getElementById('output-section');
+    out.style.display = 'block';
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function buildBriefPlain(d, b) {
+    let t = `${d.campaign_title}\n${d.creator_line}\n\n`;
+    const sec = (title, content) => `== ${title.toUpperCase()} ==\n${content}\n\n`;
+    t += sec('Campaign Overview', b.campaign_overview || '');
+    t += sec('The Opportunity', b.the_opportunity || '');
+    t += sec('What We Need', b.what_we_need || '');
+    t += sec('Key Messages', (b.key_messages||[]).map(m=>`• ${m}`).join('\n'));
+    t += sec('Creative Direction', b.creative_direction || '');
+    t += sec('Do', (b.dos||[]).map(m=>`✓ ${m}`).join('\n'));
+    t += sec("Don't", (b.donts||[]).map(m=>`✗ ${m}`).join('\n'));
+    t += sec('Timeline', b.timeline || '');
+    t += sec('Compensation', b.compensation_summary || '');
+    t += sec('Approval Process', b.approval_process || '');
+    return t;
+  }
+
+  function toggleCheck(i) {
+    const box = document.getElementById('cb-' + i);
+    const item = document.getElementById('ci-' + i);
+    box.classList.toggle('checked');
+    item.classList.toggle('done');
+  }
+
+  function copyBrief() {
+    const text = document.getElementById('brief-body').dataset.plain || '';
+    copyText(text, 'copy-btn');
+  }
+
+  function copyChecklist() {
+    const text = document.getElementById('checklist-body').dataset.plain || '';
+    navigator.clipboard.writeText(text).then(() => {
+      const btns = document.querySelectorAll('.checklist-card .copy-btn');
+      if (btns[0]) { btns[0].textContent = 'Copied ✓'; setTimeout(() => btns[0].textContent = 'Copy List', 2000); }
+    });
+  }
+
+  function copyTalking() {
+    const text = document.getElementById('talking-body').dataset.plain || '';
+    navigator.clipboard.writeText(text).then(() => {
+      const btns = document.querySelectorAll('.talking-card .copy-btn');
+      if (btns[0]) { btns[0].textContent = 'Copied ✓'; setTimeout(() => btns[0].textContent = 'Copy', 2000); }
+    });
+  }
+
+  function copyText(text, btnClass) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.' + btnClass);
+      if (!btn) return;
+      const orig = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => btn.textContent = orig, 2000);
+    });
+  }
+</script>
+</body>
+</html>
